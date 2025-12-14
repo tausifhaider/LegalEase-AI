@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>LegalEase – Your AI-Powered Legal Assistant</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet"/>
+
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+
+  <style>
+  /* -------------------------
+     Theme variables (light default)
+     ------------------------- */
+  :root{
+    --navy:#1E2A38;
+    --gold:#C19B76;
+    --light:#F5F7FA;
+    --card:#ffffff;
+    --muted:#6f7a87;
+    --radius:8px;
+    --container:1200px;
+    --glass: rgba(255,255,255,0.7);
+    --btn-text:#fff;
+    --link:#1E2A38;
+    --bg:var(--light);
+    --text:var(--navy);
+    --shadow: rgba(2,8,12,0.06);
+    --backdrop: rgba(255,255,255,0.7);
+    --hero-gradient-from: var(--navy);
+    --hero-gradient-to: #334b60;
+  }
+
+  /* -------------------------
+     Dark mode overrides
+     (applied when body has .dark-mode)
+     ------------------------- */
+  body.dark-mode{
+    --navy:#dfe7ef;            /* used as light text in dark mode */
+    --gold:#E6C99B;
+    --light:#0b0f14;           /* overall page dark bg */
+    --card:#0f1620;            /* card background */
+    --muted:#9aa6b2;
+    --radius:8px;
+    --container:1200px;
+    --glass: rgba(255,255,255,0.03);
+    --btn-text:#0b0f14;
+    --link:#fff;
+    --bg: #071018;
+    --text: #e6eef6;
+    --shadow: rgba(0,0,0,0.6);
+    --backdrop: rgba(255,255,255,0.02);
+    --hero-gradient-from: #e6eef6;
+    --hero-gradient-to: #cfe6fb;
+  }
+
+  /* -------------------------
+     Base styling (uses variables)
+     ------------------------- */
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{font-family:"Open Sans",sans-serif;color:var(--text);background:var(--bg);line-height:1.6;transition:background .28s ease,color .28s ease}
+  p{padding:0px 10px;}
+  h2,h3{font-family:"Merriweather",serif}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .container{max-width:var(--container);margin:0 auto;padding:0 1rem}
+
+  header{background:var(--card);box-shadow:0 2px 6px var(--shadow);position:sticky;top:0;z-index:1000;transition:background .28s ease,box-shadow .28s ease}
+  .nav-wrap{max-width:var(--container);margin:auto;padding:1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+  .brand{font-size:1.5rem;font-weight:700;color:var(--gold);display:flex;gap:.5rem;align-items:center}
+  .brand i{color:var(--navy);transform-origin:center;display:inline-block;animation:brand-breathe 6s ease-in-out infinite}
+
+  @keyframes brand-breathe{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+
+  nav ul{display:flex;gap:1.5rem;list-style:none;font-weight:600;align-items:center}
+  nav li{position:relative;padding:.25rem .15rem}
+  nav li:after{content:"";position:absolute;left:0;right:0;height:3px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+  nav li:hover:after{transform:scaleX(1)}
+  nav li a{padding:.25rem .5rem;display:inline-block}
+  .menu-toggle{display:none;font-size:1.5rem;cursor:pointer;color:var(--navy);margin-left:100px;}
+  @media(max-width:860px){nav ul{flex-direction:column;position:fixed;top:64px;left:0;right:0;background:var(--card);display:none;padding:1rem 0;gap:0;box-shadow:0 8px 30px rgba(2,8,12,0.08)}nav ul.open{display:flex}.menu-toggle{display:block}}
+
+  .btn{background:var(--gold);color:var(--btn-text);padding:.8rem 1.25rem;border:none;border-radius:var(--radius);font-weight:600;cursor:pointer;transition:all .18s}
+  .btn:hover{transform:translateY(-3px)}
+  /* soft glow pulse for CTA */
+  .btn{box-shadow:0 6px 18px rgba(193,155,118,0.12);animation:btn-pulse 6s linear infinite}
+  @keyframes btn-pulse{0%{box-shadow:0 6px 18px rgba(193,155,118,0.12)}50%{box-shadow:0 18px 40px rgba(193,155,118,0.08)}100%{box-shadow:0 6px 18px rgba(193,155,118,0.12)}}
+
+  .hero{display:grid;grid-template-columns:1fr 420px;align-items:center;gap:2rem;padding:3.5rem 0}
+  .hero-text h1{font-size:2.4rem;line-height:1.12;margin-bottom:1rem;background:linear-gradient(90deg,var(--hero-gradient-from),var(--hero-gradient-to));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero-text p{font-size:1.05rem;margin-bottom:1rem;color:var(--muted)}
+  @media(max-width:980px){.hero{grid-template-columns:1fr;} .hero-text{padding:0px 10px;}}
+
+  .sec{background:var(--card);padding:3rem 0;transition:background .28s ease}
+  .sec-inner{max-width:var(--container);margin:0 auto;padding:0 1rem}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem;margin-top:1.25rem}
+  .card{background:var(--bg);padding:1.25rem;border-radius:var(--radius);text-align:center;transition:transform .18s,box-shadow .18s;position:relative;overflow:hidden;box-shadow:0 6px 18px var(--shadow)}
+  .card i{font-size:2rem;color:var(--gold);margin-bottom:.75rem}
+  .card:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(2,8,12,0.06)}
+  .card::after{content:'';position:absolute;top:-40%;right:-30%;width:220px;height:220px;background:radial-gradient(circle at 30% 30%,rgba(193,155,118,0.06),transparent 30%);transform:rotate(25deg);pointer-events:none}
+
+  .services{background-image:url('https://carolinafamilylaw.com/wp-content/uploads/2017/01/Lawyer-4-scaled.jpg');background-size:cover;background-position:center;background-attachment:fixed;padding:4rem 0;overflow:visible}
+  .services-inner{max-width:var(--container);margin:0 auto;padding:2rem 1rem;color:#fff;text-align:center;background:linear-gradient(180deg,rgba(2,8,12,0.5),rgba(2,8,12,0.35));border-radius:12px}
+  .services-inner h2{color:#fff;font-size:1.8rem;margin-bottom:.5rem}
+  .services-inner p{max-width:900px;margin:0 auto;color:rgba(255,255,255,0.9)}
+
+  .blog{padding:3rem 0}
+  .blog-grid{max-width:var(--container);margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;padding:0 1rem}
+  .post{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:0 6px 18px var(--shadow);display:flex;flex-direction:column;transform:translateY(0);transition:transform .32s ease,box-shadow .32s ease}
+  .post:hover{transform:translateY(-8px);box-shadow:0 18px 40px rgba(2,8,12,0.06)}
+  .post .post-media{height:180px;background:#eee;display:block;overflow:hidden}
+  .post img{height:100%;object-fit:cover;width:100%;transition:transform .6s cubic-bezier(.2,.9,.2,1)}
+  .post:hover img{transform:scale(1.04)}
+  .post-content{padding:1rem;flex:1;display:flex;flex-direction:column}
+  .post-content h3{margin-bottom:.5rem}
+  .post-content p{color:var(--muted);flex:1}
+  .read-more{margin-top:1rem;color:var(--gold);font-weight:600;cursor:pointer;border:none;background:none;padding:0}
+  .extra{display:none;margin-top:.75rem;color:var(--text);background:linear-gradient(180deg,var(--card),#fbfbfb);padding:.75rem;border-radius:6px}
+
+  .testimonials{background:var(--card);padding:3rem 0}
+  .testimonial-grid{max-width:var(--container);margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;padding:0 1rem}
+  .t-card{background:var(--bg);padding:1rem;border-radius:var(--radius);box-shadow:0 6px 18px var(--shadow);min-height:160px;transition:transform .28s ease,box-shadow .28s ease}
+  .t-card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,.06)}
+  .t-card img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+  .t-name{font-weight:700;margin-top:.75rem;color:var(--gold)}
+
+  .faq{padding:3rem 0}
+  .faq-inner{max-width:900px;margin:0 auto;padding:0 1rem}
+  details{background:var(--card);margin-bottom:.75rem;padding:1rem;border-radius:var(--radius);cursor:pointer;box-shadow:0 2px 8px var(--shadow)}
+  details[open] summary{color:var(--gold)}
+
+  .feedback{background:var(--card);padding:3rem 0}
+  .feedback-inner{max-width:700px;margin:0 auto;text-align:center;padding:0 1rem}
+  textarea,input[type=text],input[type=email]{width:100%;padding:.85rem;border:1px solid #d6dbe1;border-radius:var(--radius);margin-bottom:1rem;font-family:inherit;background:transparent;color:var(--text)}
+  .stars{font-size:1.4rem;margin-bottom:1rem;color:var(--gold);cursor:pointer}
+  #submitBtn{width:40%}
+
+  /* NEW: tools bar for document / voice / video */
+  .input-tools{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.5rem;
+    justify-content:center;
+    margin-bottom:1rem;
+  }
+  .tool-btn,
+  .input-tools label{
+    display:inline-flex;
+    align-items:center;
+    gap:.4rem;
+    padding:.55rem .9rem;
+    border-radius:var(--radius);
+    border:1px solid #d6dbe1;
+    background:var(--card);
+    cursor:pointer;
+    font-size:.9rem;
+    font-weight:600;
+    color:var(--navy);
+    transition:background .18s,transform .18s,box-shadow .18s;
+    box-shadow:0 2px 6px var(--shadow);
+  }
+  .tool-btn i,
+  .input-tools label i{
+    font-size:1rem;
+    color:var(--gold);
+  }
+  .tool-btn:hover,
+  .input-tools label:hover{
+    background:var(--bg);
+    transform:translateY(-1px);
+    box-shadow:0 4px 10px rgba(0,0,0,0.06);
+  }
+  .tool-btn:active,
+  .input-tools label:active{
+    transform:translateY(0);
+    box-shadow:0 2px 6px rgba(0,0,0,0.04);
+  }
+
+  @media(max-width:480px){
+    .input-tools{
+      justify-content:stretch;
+    }
+    .tool-btn,
+    .input-tools label{
+      justify-content:center;
+      flex:1 1 100%;
+    }
+  }
+
+  /* inline recorder + preview */
+  #videoRecordArea{
+    display:none;
+    margin-bottom:1rem;
+  }
+  #videoRecordArea video{
+    max-width:100%;
+    border-radius:var(--radius);
+    background:#000;
+    margin-bottom:.5rem;
+  }
+  #videoPreview{
+    display:none;
+    max-width:100%;
+    border-radius:var(--radius);
+    background:#000;
+    margin-bottom:1rem;
+  }
+  .video-controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.5rem;
+    justify-content:center;
+  }
+
+  .contact{background:var(--navy);color:#fff;padding:3rem 0}
+  .contact-inner{max-width:var(--container);margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.25rem;padding:0 1rem}
+  .contact-info i{color:var(--gold);margin-right:.6rem}
+  .contact-form input,.contact-form textarea{width:100%;padding:.85rem;border:none;border-radius:var(--radius);margin-bottom:1rem}
+
+  .footer{background:var(--navy);color:#fff;text-align:center;padding:1rem 0;margin-top:2rem}
+
+  /* assistant floating action (non-invasive) */
+  .ai-assistant{position:fixed;right:20px;bottom:20px;background:linear-gradient(180deg,var(--gold),#f0cfa0);width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 18px 40px rgba(31,40,56,0.12);cursor:pointer;z-index:1500;transition:transform .16s ease,box-shadow .16s;}
+  .ai-assistant:active{transform:scale(.97)}
+  .ai-assistant .dot{position:absolute;top:8px;right:8px;width:10px;height:10px;background:#fff;border-radius:50%;box-shadow:0 0 0 rgba(255,255,255,0.6);animation:assistant-pulse 2.6s infinite}
+  @keyframes assistant-pulse{0%{transform:scale(1);opacity:1}70%{transform:scale(1.9);opacity:0}100%{transform:scale(1);opacity:0}}
+  .ai-assistant svg{width:36px;height:36px;color:var(--navy)}
+
+  /* subtle entrance animations */
+  .post, .t-card, .card{opacity:0;transform:translateY(8px);animation:fadeUp .6s ease forwards;}
+  .post{animation-delay:.08s}.card{animation-delay:.03s}.t-card{animation-delay:.05s}
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+
+  /* respect user reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    .brand i, .btn, .hero-text h1:after, .hero-media .post-media, .ai-assistant, .post img{animation:none;transition:none}
+  }
+
+  /* small responsive tweak for assistant on tiny screens */
+  @media(max-width:420px){.ai-assistant{right:12px;bottom:12px;width:56px;height:56px;border-radius:12px}}
+
+  /* =================== DARK/ LIGHT THEME TOGGLE BUTTON =================== */
+  .theme-btn{
+    background: linear-gradient(180deg,#0f1724,#0b0f16);
+    color: #fff;
+    padding: .52rem .85rem;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.06);
+    font-weight:700;
+    display:inline-flex;
+    align-items:center;
+    gap:.55rem;
+    box-shadow: 0 10px 28px rgba(2,8,12,0.25);
+    cursor:pointer;
+    transition: transform .16s ease, box-shadow .16s ease, opacity .12s, background .2s;
+    -webkit-tap-highlight-color: transparent;
+    backdrop-filter: blur(6px);
+  }
+  .theme-btn i{ font-size:1.0rem; color: #f6c77f; transform:translateY(-1px) }
+  .theme-btn:hover{ transform: translateY(-3px); box-shadow: 0 18px 40px rgba(2,8,12,0.4) }
+  .theme-btn:active{ transform: translateY(-1px); box-shadow: 0 8px 20px rgba(2,8,12,0.35) }
+  .theme-btn:focus{ outline:3px solid rgba(246,199,127,0.12); outline-offset:3px; }
+
+  @media (max-width:480px){
+    .nav-wrap{flex-wrap:wrap;gap:.6rem}
+    .theme-btn{flex:1 1 100%; justify-content:center; padding:.85rem; border-radius:10px}
+    .menu-toggle{order:3}
+    nav{order:2; width:100%}
+  }
+
+  /* ===== Dark-mode polish for CONTACT section only ===== */
+  body.dark-mode .contact{
+    background:#050914;          /* deep dark background */
+    color:#e6eef6;               /* soft light text */
+  }
+
+  body.dark-mode .contact h2{
+    color:#e6eef6;
+  }
+
+  body.dark-mode .contact-info p{
+    color:#c5d2e3;               /* slightly muted so it's readable but not harsh */
+  }
+
+  body.dark-mode .contact-info i{
+    color:var(--gold);           /* keep your accent color */
+  }
+
+  body.dark-mode .contact-form input,
+  body.dark-mode .contact-form textarea{
+    background:#0b1018;
+    color:#e6eef6;
+    box-shadow:0 0 0 1px rgba(148,163,184,0.35);
+  }
+
+  body.dark-mode .contact-form input::placeholder,
+  body.dark-mode .contact-form textarea::placeholder{
+    color:#6b7280;
+  }
+
+  body.dark-mode .contact .btn{
+    background:var(--gold);
+    color:#0b1018;
+  }
+
+  </style>
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="nav-wrap">
+    <div class="brand"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>LegalEase</div>
+
+    <!-- Theme toggle button (switches site between light <-> dark) -->
+    <button class="theme-btn" id="themeToggle" aria-pressed="false" aria-label="Toggle dark mode">
+      <i class="fa-solid fa-moon" id="themeIcon" aria-hidden="true"></i>
+      <span id="themeLabel">Dark</span>
+    </button>
+
+    <!-- burger -->
+    <div class="menu-toggle"><i class="fa-solid fa-bars"></i></div>
+
+    <nav>
+      <ul id="nav-links">
+        <li><a href="#">Home</a></li>
+        <li><a href="#sec">SEC</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#blog">Blog</a></li>
+        <li><a href="#testimonials">Testimonials</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#feedback">Feedback</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero container">
+  <div class="hero-text">
+    <h1>Your AI-Powered Legal Companion</h1>
+    <p>Draft, review, and understand legal documents in seconds. LegalEase blends cutting-edge artificial intelligence with decades of legal expertise to keep you compliant, confident, and in control.</p>
+    <a href="LegalEase-AI.html"><button class="btn">Get Started</button></a>
+  </div>
+
+  <div class="hero-media">
+    <div class="post-media">
+      <img  src="background.png" alt="Lady justice statue"/>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SEC ================= -->
+<section class="sec" id="sec">
+  <div class="sec-inner container">
+    <h2>SEC – Secure • Efficient • Compliant</h2>
+    <p class="muted">The pillars that guide every single algorithmic decision we make.</p>
+
+    <div class="cards">
+      <div class="card">
+        <i class="fa-solid fa-shield-halved"></i>
+        <h3>Secure</h3>
+        <p>End-to-end 256-bit encryption & on-premise deployment options ensure client confidentiality 24/7.</p>
+      </div>
+      <div class="card">
+        <i class="fa-solid fa-bolt"></i>
+        <h3>Efficient</h3>
+        <p>Reduce contract-review time by up to 80 % through automated clause extraction & red-flagging.</p>
+      </div>
+      <div class="card">
+        <i class="fa-solid fa-gavel"></i>
+        <h3>Compliant</h3>
+        <p>Built-in jurisdiction packs keep you aligned with GDPR, CCPA, HIPAA and more—out of the box.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SERVICES ================= -->
+<section class="services" id="services">
+  <div class="services-inner">
+    <h2>What Can LegalEase Do For You?</h2>
+    <p>From real-time risk analysis to automated NDA generation, LegalEase empowers legal teams of all sizes to work smarter, faster and more accurately.</p>
+      <button class="btn" style="margin-top:1rem"><a href="lawyer.html">Explore Services</a></button>
+  </div>
+</section>
+
+<!-- ================= BLOG ================= -->
+<section class="blog" id="blog">
+  <h2 style="text-align:center;margin-bottom:1rem">Latest From Our Blog</h2>
+
+  <div class="blog-grid">
+    <article class="post">
+      <div class="post-media"><img data- src="https://graphite-note.com/wp-content/uploads/2022/09/Feature-Popular-Machine-Learning-Applications-For-Business.png" alt="Contract review"/></div>
+      <div class="post-content">
+        <h3>5 Clauses Machine Learning Flags the Most</h3>
+        <p>Non-compete, limitation of liability and three other clauses that spark the highest risks according to LegalEase’s 2023 dataset.</p>
+        <button class="read-more">Read More →</button>
+        <div class="extra">In-depth: our dataset includes 2.3M contracts; clauses are ranked by frequency and risk impact. We show sample redlines and suggested edits for each clause.</div>
+      </div>
+    </article>
+
+    <article class="post">
+      <div class="post-media"><img data- src="https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=900&q=80" alt="Court building"/></div>
+      <div class="post-content">
+        <h3>GDPR Fines Tripled – Are Your Contracts Ready?</h3>
+        <p>Our legal engineers break down fresh regulatory changes and how automated compliance checks can save your firm millions.</p>
+        <button class="read-more">Read More →</button>
+        <div class="extra">Deep dive: recent cases show common failure points; we provide a checklist to remediate legacy contracts with minimal legal cost.</div>
+      </div>
+    </article>
+
+    <article class="post">
+      <div class="post-media"><img data- src="https://www.runsensible.com/wp-content/uploads/2024/07/AI-legal-document-automation.webp" alt="AI illustration"/></div>
+      <div class="post-content">
+        <h3>Inside LegalEase’s Explainable-AI Engine</h3>
+        <p>Transparency matters. Dive deep into the model interpretability layer that converts black-box predictions into lawyer-friendly insights.</p>
+        <button class="read-more">Read More →</button>
+        <div class="extra">Technical appendix: model attribution, token-level highlights, and how we generate human-readable rationale for each red-flag.</div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ================= NEW – TESTIMONIALS ================= -->
+<section class="testimonials" id="testimonials">
+  <h2 style="text-align:center;margin-bottom:1rem">What Our Users Say</h2>
+  <div class="testimonial-grid container">
+    <div class="t-card">
+      <img data- src="Manish.png" alt="Sarah">
+      <p>“LegalEase reduced our contract-due-diligence time from two weeks to three hours. An absolute game-changer for our in-house team.”</p>
+      <div class="t-name">Manish Singh — CEO(Idia-Creator)</div>
+    </div>
+    <div class="t-card">
+      <img data- src="tausif.jpg" alt="David">
+      <p>“The compliance alerts are spot-on. We spotted GDPR exposure in legacy files we thought were airtight.”</p><br>
+      <div class="t-name">Abhinva Srivastav. — Privacy Officer</div>
+    </div>
+    <div class="t-card">
+      <img data-src="pranjal.png" alt="Olivia">
+      <p>“I’m not a lawyer, but LegalEase helps me understand every clause before I sign. Peace of mind at last.”</p><br>
+      <div class="t-name">Pranjal Tiwari — Startup Founder</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NEW – FAQ ================= -->
+<section class="faq" id="faq">
+  <div class="faq-inner">
+    <h2 style="text-align:center;margin-bottom:1rem">Frequently Asked Questions</h2>
+
+    <details>
+      <summary>Is my data safe with LegalEase?</summary>
+      <p>Absolutely. We use AES-256 encryption in transit and at rest, and are SOC-2 Type-II certified.</p>
+    </details>
+
+    <details>
+      <summary>Which jurisdictions do you cover?</summary>
+      <p>We currently ship with 36 jurisdiction-packs across North America, EU, APAC and the Middle East. More are added quarterly.</p>
+    </details>
+
+    <details>
+      <summary>Can I deploy LegalEase on-prem?</summary>
+      <p>Yes, we offer on-premise Docker/Kubernetes images as well as a fully-managed SaaS option.</p>
+    </details>
+  </div>
+</section>
+
+<!-- ================= FEEDBACK ================= -->
+<section class="feedback" id="feedback">
+  <div class="feedback-inner">
+    <h2>We Value Your Feedback</h2>
+    <p class="muted" style="margin-bottom:1rem">Help us improve your legal-tech experience.</p>
+
+    <form action="#" method="post" enctype="multipart/form-data">
+      <input type="text" name="name" placeholder="Your Name *" required>
+      <input type="email" name="email" placeholder="Email Address *" required>
+
+      <div class="stars" aria-hidden="true">
+        <i class="fa-regular fa-star" data-value="1"></i>
+        <i class="fa-regular fa-star" data-value="2"></i>
+        <i class="fa-regular fa-star" data-value="3"></i>
+        <i class="fa-regular fa-star" data-value="4"></i>
+        <i class="fa-regular fa-star" data-value="5"></i>
+      </div>
+
+      <!-- tools for docs / voice / video -->
+      <div class="input-tools">
+        <!-- Document upload -->
+        <label class="doc-label">
+          <i class="fa-solid fa-file-arrow-up"></i>
+          <span>Attach Document</span>
+          <input type="file" name="document" id="docInput"
+                 accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg"
+                 hidden>
+        </label>
+
+        <!-- Voice recognition -->
+        <button type="button" class="tool-btn" id="voiceBtn">
+          <i class="fa-solid fa-microphone"></i>
+          <span>Voice to Text</span>
+        </button>
+
+        <!-- Video recording (real-time camera) -->
+        <label class="video-label">
+          <i class="fa-solid fa-video"></i>
+          <span>Attach Video</span>
+          <!-- kept but unused; click is intercepted -->
+          <input type="file" name="video" id="videoInput"
+                 accept="video/*" capture
+                 hidden>
+        </label>
+      </div>
+
+      <!-- Live camera & controls -->
+      <div id="videoRecordArea">
+        <video id="liveVideo" autoplay muted playsinline></video>
+        <div class="video-controls">
+          <button type="button" class="tool-btn" id="startRecordingBtn">
+            <i class="fa-solid fa-circle-dot"></i><span>Start Recording</span>
+          </button>
+          <button type="button" class="tool-btn" id="stopRecordingBtn" disabled>
+            <i class="fa-solid fa-stop"></i><span>Stop & Use</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Recorded video preview (shows in the "message section") -->
+      <video id="videoPreview" controls></video>
+
+      <textarea rows="6" name="message" id="messageField" placeholder="Your Feedback *" required></textarea>
+      <button class="btn" id="submitBtn">Submit</button>
+    </form>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="contact" id="contact">
+  <div class="contact-inner container">
+    <div class="contact-info">
+      <h2>Get In Touch</h2>
+      <p><i class="fa-solid fa-phone"></i>+91 93-58942203</p>
+      <p><i class="fa-solid fa-envelope"></i>mohitthakur@gamil.com.com</p>
+      <p><i class="fa-solid fa-location-dot"></i>B12-206 Supertech EcoVillage-2<br>Greater Noida,UP 201306</p>
+    </div>
+
+    <div class="contact-form">
+      <h2>Quick Message</h2>
+      <input type="text" placeholder="Your Name *" required>
+      <input type="email" placeholder="Email *" required>
+      <textarea placeholder="How can we help? *" required></textarea>
+      <button class="btn">Send Message</button>
+    </div>
+  </div>
+</section>
+
+<!-- assistant floating action (purely visual, links to contact) -->
+<a class="ai-assistant" href="#contact" aria-label="Open LegalEase Assistant" title="Chat with LegalEase">
+  <span class="dot" aria-hidden="true"></span>
+  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 3a9 9 0 100 18c.9 0 1.76-.12 2.56-.34L20 21l-1.34-5.44A8.96 8.96 0 0021 12a9 9 0 00-9-9z" stroke="rgba(30,42,56,1)" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</a>
+
+<!-- ================= FOOTER ================= -->
+<div class="footer">© 2024 LegalEase • All rights reserved • Crafted with <i class="fa-solid fa-heart" style="color:var(--gold)"></i></div>
+
+
+<!-- ========= JS (mobile menu, star rating, read more, image fallbacks, tools) ========= -->
+<script>
+  /* Mobile nav */
+  const toggle   = document.querySelector('.menu-toggle');
+  const navLinks = document.getElementById('nav-links');
+  if(toggle) toggle.addEventListener('click', ()=> navLinks.classList.toggle('open') );
+
+  /* Star-rating */
+  document.querySelectorAll('.stars i').forEach((star, idx, arr)=>{
+    star.addEventListener('click', ()=>{
+      arr.forEach((s,i)=>{
+        s.classList.toggle('fa-solid', i<=idx);
+        s.classList.toggle('fa-regular', i>idx);
+      });
+    });
+  });
+
+  /* Read more toggles (shows extra content inline without changing theme) */
+  document.querySelectorAll('.read-more').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const extra = btn.nextElementSibling;
+      if(!extra) return;
+      const open = extra.style.display === 'block';
+      extra.style.display = open ? 'none' : 'block';
+      btn.textContent = open ? 'Read More →' : 'Show Less ↑';
+    });
+  });
+
+  /* lazy-load images and fallbacks when images fail (prevents black boxes) */
+  function attachImageFallbacks(){
+    const imgs = document.querySelectorAll('img[data-src]');
+    imgs.forEach(img=>{
+      // copy data-src into src to begin load
+      img.src = img.getAttribute('data-src');
+      img.removeAttribute('data-src');
+
+      // ensure a neutral background while loading
+      img.style.backgroundColor = '#f4f6f6';
+
+      // error handler -> replace with friendly placeholder block
+      img.addEventListener('error', ()=>{
+        img.style.display = 'none';
+        if(img.nextElementSibling && img.nextElementSibling.classList && img.nextElementSibling.classList.contains('img-fallback')) return;
+        const fallback = document.createElement('div');
+        fallback.className = 'img-fallback';
+        fallback.innerHTML = <div style="text-align:center"><svg width='48' height='48' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg' aria-hidden='true'><rect width='24' height='24' rx='4' fill='#f7faf8'/><path d='M7 16h10' stroke='#C19B76' stroke-width='1.6' stroke-linecap='round'/><path d='M12 6v4' stroke='#C19B76' stroke-width='1.6' stroke-linecap='round'/></svg><div style="margin-top:8px;color:#6f7a87;font-weight:700">Image unavailable</div></div>;
+        img.parentNode.insertBefore(fallback,img.nextSibling);
+      });
+
+      // remove any empty alt images when loaded (optional)
+      img.addEventListener('load', ()=>{ img.style.opacity = '1'; });
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', ()=>{ attachImageFallbacks(); });
+
+  /* ================= NEW: document / voice / real-time video ================= */
+
+  const messageField      = document.getElementById('messageField');
+  const docInput          = document.getElementById('docInput');
+  const voiceBtn          = document.getElementById('voiceBtn');
+  const videoLabel        = document.querySelector('.video-label');
+  const videoInput        = document.getElementById('videoInput'); // kept but unused
+  const videoRecordArea   = document.getElementById('videoRecordArea');
+  const liveVideo         = document.getElementById('liveVideo');
+  const startRecordingBtn = document.getElementById('startRecordingBtn');
+  const stopRecordingBtn  = document.getElementById('stopRecordingBtn');
+  const videoPreview      = document.getElementById('videoPreview');
+
+  let mediaStream   = null;
+  let mediaRecorder = null;
+  let recordedChunks = [];
+
+  function appendToMessage(note){
+    if(!messageField) return;
+    const prefix = messageField.value.trim() ? "\n" : "";
+    messageField.value += prefix + note;
+  }
+
+  /* Document chosen -> note in message */
+  if(docInput){
+    docInput.addEventListener('change', ()=>{
+      if(docInput.files && docInput.files[0]){
+        appendToMessage("[Document attached: " + docInput.files[0].name + "]");
+      }
+    });
+  }
+
+  /* ==== Real-time camera recording on Attach Video ==== */
+  if(videoLabel){
+    videoLabel.addEventListener('click', async (e)=>{
+      e.preventDefault(); // prevent opening file picker
+      try{
+        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+          alert("Camera access is not supported in this browser.");
+          return;
+        }
+        // Request camera + mic
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video:true, audio:true });
+        liveVideo.srcObject = mediaStream;
+        videoRecordArea.style.display = 'block';
+        videoPreview.style.display = 'none';
+        startRecordingBtn.disabled = false;
+        stopRecordingBtn.disabled  = true;
+      }catch(err){
+        alert("Could not access camera: " + err.message);
+      }
+    });
+  }
+
+  if(startRecordingBtn){
+    startRecordingBtn.addEventListener('click', ()=>{
+      if(!mediaStream){
+        alert("Camera is not active.");
+        return;
+      }
+      recordedChunks = [];
+      try{
+        mediaRecorder = new MediaRecorder(mediaStream, { mimeType: 'video/webm' });
+      }catch(e){
+        // fallback without mimeType
+        mediaRecorder = new MediaRecorder(mediaStream);
+      }
+
+      mediaRecorder.ondataavailable = (event)=>{
+        if(event.data && event.data.size > 0){
+          recordedChunks.push(event.data);
+        }
+      };
+
+      mediaRecorder.onstop = ()=>{
+        const blob = new Blob(recordedChunks, { type:'video/webm' });
+        const url  = URL.createObjectURL(blob);
+        videoPreview.src = url;
+        videoPreview.style.display = 'block';
+
+        // Stop camera stream
+        if(mediaStream){
+          mediaStream.getTracks().forEach(t=>t.stop());
+          mediaStream = null;
+        }
+        liveVideo.srcObject = null;
+        videoRecordArea.style.display = 'none';
+
+        // Show info inside message section
+        appendToMessage("[Recorded video attached]");
+      };
+
+      mediaRecorder.start();
+      startRecordingBtn.disabled = true;
+      stopRecordingBtn.disabled  = false;
+    });
+  }
+
+  if(stopRecordingBtn){
+    stopRecordingBtn.addEventListener('click', ()=>{
+      if(mediaRecorder && mediaRecorder.state === 'recording'){
+        mediaRecorder.stop();
+      }
+      stopRecordingBtn.disabled  = true;
+      startRecordingBtn.disabled = false;
+    });
+  }
+
+  /* Voice recognition -> Web Speech API (where supported) */
+  if(voiceBtn){
+    let recognition;
+    let isListening = false;
+
+    try{
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if(SpeechRecognition){
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-IN';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.addEventListener('result', (event)=>{
+          const transcript = event.results[0][0].transcript;
+          appendToMessage("[Voice note]: " + transcript);
+        });
+
+        recognition.addEventListener('end', ()=>{
+          isListening = false;
+          voiceBtn.innerHTML = "<i class='fa-solid fa-microphone'></i><span>Voice to Text</span>";
+        });
+
+        voiceBtn.addEventListener('click', ()=>{
+          if(isListening){
+            recognition.stop();
+            return;
+          }
+          isListening = true;
+          voiceBtn.innerHTML = "<i class='fa-solid fa-microphone-lines'></i><span>Listening...</span>";
+          recognition.start();
+        });
+      }else{
+        voiceBtn.addEventListener('click', ()=>{
+          alert("Voice recognition is not supported in this browser. Please update your browser or use Chrome/Edge.");
+        });
+      }
+    }catch(err){
+      voiceBtn.addEventListener('click', ()=>{
+        alert("Voice recognition is not available: " + err.message);
+      });
+    }
+  }
+
+  /* ================= THEME TOGGLE (LIGHT <-> DARK) =================
+     - toggles .dark-mode on <body>
+     - updates button icon/label and aria-pressed
+     - persists preference to localStorage: 'legalease-theme' = 'dark'|'light'|'system'
+     - respects system preference on first load
+     ------------------------------------------------------------------ */
+  (function themeToggleSetup(){
+    const themeBtn = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+    const storageKey = 'legalease-theme';
+
+    // determine system preference
+    const systemPrefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+    // apply theme (dark = true for dark mode)
+    function applyTheme(isDark, persist=true){
+      document.body.classList.toggle('dark-mode', !!isDark);
+      // update button
+      themeBtn.setAttribute('aria-pressed', !!isDark);
+      if(isDark){
+        themeIcon.classList.remove('fa-sun'); themeIcon.classList.add('fa-moon');
+        themeLabel.textContent = 'Dark';
+      }else{
+        themeIcon.classList.remove('fa-moon'); themeIcon.classList.add('fa-sun');
+        themeLabel.textContent = 'Light';
+      }
+      if(persist){
+        try{
+          localStorage.setItem(storageKey, isDark ? 'dark' : 'light');
+        }catch(e){ /* ignore storage errors */ }
+      }
+    }
+
+    // load preference
+    let saved = null;
+    try{ saved = localStorage.getItem(storageKey); }catch(e){ saved = null; }
+
+    if(saved === 'dark'){ applyTheme(true, false); }
+    else if(saved === 'light'){ applyTheme(false, false); }
+    else {
+      // no explicit saved preference — respect system preference
+      applyTheme(systemPrefersDark, false);
+    }
+
+    // toggle handler
+    if(themeBtn){
+      themeBtn.addEventListener('click', (e)=>{
+        const isNowDark = !document.body.classList.contains('dark-mode');
+        applyTheme(isNowDark, true);
+
+        // gentle click feedback
+        themeBtn.style.transform = 'scale(.985)';
+        setTimeout(()=> themeBtn.style.transform = '', 120);
+      });
+    }
+
+    // if user hasn't set explicit preference and system changes, update UI accordingly
+    try{
+      const mql = window.matchMedia('(prefers-color-scheme: dark)');
+      mql.addEventListener && mql.addEventListener('change', (e)=>{
+        // only react if user hasn't saved a preference
+        let savedNow = null;
+        try{ savedNow = localStorage.getItem(storageKey); }catch(e){ savedNow = null; }
+        if(!savedNow){
+          applyTheme(e.matches, false);
+        }
+      });
+    }catch(err){
+      // older browsers: ignore
+    }
+  })();
+
+  /* Optional: gentle ripple for clicks on the theme button (visual only) */
+  (function addButtonRipple(){
+    const btn = document.getElementById('themeToggle');
+    if(!btn) return;
+    btn.addEventListener('click', (e)=>{
+      const circle = document.createElement('span');
+      circle.style.position = 'absolute';
+      circle.style.width = circle.style.height = '10px';
+      circle.style.left = '-9999px';
+      circle.style.top = '-9999px';
+      circle.style.borderRadius = '50%';
+      circle.style.opacity = '0.12';
+      circle.style.background = '#fff';
+      circle.style.pointerEvents = 'none';
+      circle.style.transform = 'scale(1)';
+      circle.style.transition = 'all .5s ease';
+      btn.style.position = 'relative';
+      btn.appendChild(circle);
+      // position in center
+      requestAnimationFrame(()=>{
+        circle.style.left = '50%'; circle.style.top = '50%';
+        circle.style.transform = 'translate(-50%,-50%) scale(8)';
+        circle.style.opacity = '0';
+      });
+      setTimeout(()=> circle.remove(), 500);
+    });
+  })();
+
+</script>
+</body>
+</html>

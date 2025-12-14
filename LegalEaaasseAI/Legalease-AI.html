@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0" />
+<title>LegalEase – AI Legal Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"/>
+<style>
+    :root{
+    --bg-1: linear-gradient(135deg,#f5f7fa 0%, #e9eef6 100%);
+    --panel:#ffffff;
+    --muted:#3e5260;
+    --gold:#b08958;
+    --accent:#2b6cb0;
+    --glass: rgba(2,6,23,0.04);
+    --radius:12px;
+    --container:1100px;
+    }
+
+    /* ------------------ VERY-BACKGROUND GRADIENT (dark-mode only) ------------------ */
+    html::before{
+      content: "";
+      position: fixed;
+      inset: 0;                    /* cover entire viewport */
+      z-index: -9999;              /* behind everything */
+      pointer-events: none;        /* won't capture clicks */
+      background: transparent;     /* default: no gradient for light mode */
+      opacity: 0;
+      transition: opacity 300ms ease;
+      will-change: opacity;
+      background-attachment: fixed;
+      background-size: cover;
+      background-repeat: no-repeat;
+    }
+
+    /* Respect reduced motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      html::before { transition: none; }
+    }
+    #heading a{text-decoration:none; color:linear-gradient(90deg,var(--gold),#caa76b);}
+    /* Dark theme tokens */
+    [data-theme="dark"]{
+      --bg-1: linear-gradient(180deg,#000000 0%, #05060a 45%, #071018 100%);
+      --panel: #07121a;
+      --muted: #9fb6c8;
+      --gold: #e3bd6a;
+      --accent: #5fb0ff;
+      --glass: rgba(255,255,255,0.03);
+      color-scheme: dark;
+    }
+
+    /* Strong, visible neon gradient for dark mode */
+    [data-theme="dark"] html::before {
+      opacity: 1;
+      background:
+        /* bright radial spot to add depth */
+        radial-gradient(900px 500px at 18% 18%,
+          rgba(67,97,255,0.55) 0%,
+          rgba(67,97,255,0.30) 22%,
+          rgba(58,18,114,0.18) 44%,
+          rgba(6,10,24,0.6) 80%,
+          rgba(3,6,14,0.95) 100%
+        ),
+        /* bold linear sweep */
+        linear-gradient(120deg,
+          rgba(18,3,36,1) 0%,
+          rgba(34,0,71,1) 20%,
+          rgba(58,24,147,0.95) 45%,
+          rgba(36,91,255,0.85) 75%,
+          rgba(8,12,28,0.98) 100%
+        );
+      background-position: center center;
+      background-size: cover;
+      filter: saturate(1.12) contrast(1.06);
+    }
+
+    /* ---------- DARK THEME: unified UI ---------- */
+    [data-theme="dark"] .submit{
+      background: linear-gradient(180deg, #153145 0%, #0b2233 100%);
+      color: #eaf7ff;
+      box-shadow: 0 14px 40px rgba(2,8,18,0.75);
+      border: 1px solid rgba(95,160,255,0.12);
+      transition: transform 180ms cubic-bezier(.2,.8,.2,1), box-shadow 180ms ease, filter 160ms ease;
+    }
+    [data-theme="dark"] .submit:hover{
+      transform: translateY(-4px);
+      filter: brightness(1.06);
+      box-shadow: 0 20px 54px rgba(2,10,22,0.8);
+    }
+    [data-theme="dark"] .brand i{
+        color: lightgray;
+    }
+    [data-theme="dark"] .btn-ghost{
+      border: 1px solid rgba(255,255,255,0.06);
+      color: var(--muted);
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+      transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+    }
+    [data-theme="dark"] .btn-ghost:hover{
+      transform: translateY(-2px);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border-color: rgba(95,160,255,0.16);
+    }
+    [data-theme="dark"] .action-btn.primary{
+      background: linear-gradient(90deg,var(--gold),#b78a48);
+      color: #07121a;
+      box-shadow: 0 8px 28px rgba(227,189,106,0.12);
+      transition: transform 140ms ease, filter 140ms ease;
+    }
+    [data-theme="dark"] .action-btn.primary:hover{ transform: translateY(-2px); filter: brightness(1.06); }
+    [data-theme="dark"] .card{
+      background: linear-gradient(180deg,#07141a 0%, #061220 100%);
+      border: 1px solid rgba(95,160,255,0.04);
+      box-shadow: 0 10px 34px rgba(2,8,18,0.6);
+    }
+    [data-theme="dark"] .card h3{ color: var(--accent); }
+    [data-theme="dark"] .card p{ color: var(--muted); }
+    [data-theme="dark"] #response{
+      background: linear-gradient(180deg,#061217 0%, #07121a 100%);
+      border: 1px solid rgba(95,160,255,0.04);
+      box-shadow: 0 16px 48px rgba(1,6,12,0.7);
+      color: #e9fbff;
+    }
+    [data-theme="dark"] #response p, [data-theme="dark"] #response li{ color: #e9fbff; }
+    [data-theme="dark"] #response [data-role="user"]{
+      background: linear-gradient(180deg, rgba(95,160,255,0.06), rgba(95,160,255,0.03));
+      border-left: 3px solid rgba(95,160,255,0.28);
+      color: #eaffff;
+    }
+    [data-theme="dark"] #response [data-role="bot"]{
+      background: linear-gradient(180deg,#071a20,#06131a);
+      border-right: 3px solid rgba(95,160,255,0.18);
+      color: #e9fbff;
+    }
+    [data-theme="dark"] textarea#inputPrompt{
+      background: linear-gradient(180deg,#041017,#07121a);
+      color: #e9fbff;
+      border: 1px solid rgba(95,160,255,0.06);
+    }
+    [data-theme="dark"] :focus{ outline: 3px solid rgba(95,160,255,0.12); outline-offset: 2px; }
+    [data-theme="dark"] .hamburger{ border-color: rgba(255,255,255,0.04); }
+    [data-theme="dark"] .hamburger .bar, [data-theme="dark"] .hamburger .bar::before, [data-theme="dark"] .hamburger .bar::after{ background: #9fb6c8; }
+    [data-theme="dark"] #themeToggle{ transition: transform 140ms ease, background 140ms ease; }
+    [data-theme="dark"] #themeToggle:hover{ transform: translateY(-2px); }
+
+    /* ---------- Base / Light styles (unchanged) ---------- */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    background: var(--bg-1);
+    color:#0b2b3a;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:24px;
+    display:flex;justify-content:center;align-items:flex-start;
+    transition: background 300ms ease, color 300ms ease;
+    }
+    .shell{width:100%;max-width:var(--container);background:linear-gradient(180deg, rgba(11,43,58,0.02), rgba(11,43,58,0.01));border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(16,40,58,0.08);display:flex;flex-direction:column;min-height:calc(100vh - 48px)}
+
+    header{
+    display:flex;align-items:center;justify-content:space-between;padding:18px 24px;background:transparent;border-bottom:1px solid rgba(11,43,58,0.04);
+    }
+    .brand{display:flex;gap:12px;align-items:center}
+    .brand i{font-size: 25px;}
+    .logo{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,var(--gold),#c0a06a);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(176,142,86,0.08);font-weight:700;color:#07203a}
+    .brand h1{font-family:'Merriweather',serif;font-size:1.15rem;color:var(--gold);letter-spacing:0.2px}
+    .nav{display:flex;align-items:center;gap:10px;position:relative}
+    .btn-ghost{background:transparent;border:1px solid rgba(11,43,58,0.06);padding:8px 12px;border-radius:10px;color:var(--muted);cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--gold),#caa76b);color:#07203a;padding:10px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+
+    /* layout: ensure content pushes footer to bottom */
+    .layout{display:grid;grid-template-columns:520px 1fr;gap:24px;padding:24px;flex:1}
+    @media(max-width:980px){.layout{grid-template-columns:1fr;padding:16px}}
+
+    /* left pane - assistant */
+    .assistant{
+    background:var(--panel);padding:18px;border-radius:12px;border:1px solid rgba(11,43,58,0.04);display:flex;flex-direction:column;gap:12px;min-height:520px
+    }
+    label{font-weight:600;color:var(--accent);font-size:0.92rem}
+    textarea#inputPrompt{width:100%;min-height:140px;padding:14px;border-radius:10px;border:1px solid rgba(11,43,58,0.06);background:linear-gradient(180deg,#ffffff,#f7fafc);color:#0b2b3a;resize:vertical;font-size:0.98rem}
+
+    /* wrapper + clear icon for prompt input */
+    .prompt-input-wrap{
+    position:relative;
+    }
+    .prompt-clear-icon{
+    position:absolute;
+    right:10px;
+    top:10px;
+    border:none;
+    background:transparent;
+    color:var(--muted);
+    cursor:pointer;
+    font-size:16px;
+    line-height:1;
+    padding:2px;
+    }
+
+    .controls{display:flex;gap:10px;align-items:center}
+    .small{font-size:0.9rem;color:var(--muted)}
+    .clear-btn{background:transparent;border:1px solid rgba(11,43,58,0.04);padding:8px;border-radius:8px;color:var(--muted);cursor:pointer}
+
+    .submit-row{display:flex;gap:10px;align-items:center}
+    .submit{flex:1;padding:12px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent),#2a4365);color:#fff;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(43,108,176,0.12)}
+
+    #response{flex:1;overflow:auto;padding:14px;border-radius:10px;background:#fbfdff;border:1px solid rgba(11,43,58,0.04);color:#0b2b3a;min-height:180px;max-height:550px;}
+
+    .lang-toggle{position:relative;margin-left:auto;padding:6px 10px;border-radius:8px;border:none;background:transparent;color:var(--accent);cursor:pointer}
+
+    /* right pane - content cards */
+    .cards-wrap{display:flex;flex-direction:column;gap:16px}
+    .card{background:linear-gradient(180deg,#fff,#fbfdff);padding:16px;border-radius:12px;border:1px solid rgba(11,43,58,0.04);} 
+    .card h3{color:var(--accent);margin-bottom:6px}
+    .card p{color:var(--muted);font-size:0.95rem}
+
+    .hero-media{height:220px;border-radius:10px;overflow:hidden;background:linear-gradient(180deg,#e9f2f9 0%, #f8fbfd 100%);display:flex;align-items:center;justify-content:center}
+    .hero-media img{width:100%;height:100%;object-fit:cover;opacity:0.98}
+
+    footer{padding:14px 22px;border-top:1px solid rgba(11,43,58,0.04);display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:0.92rem}
+
+    /* ensure footer is always at bottom when content short */
+    @media(min-height:800px){ .shell{justify-content:space-between} }
+
+    /* scrollbar compact */
+    #response::-webkit-scrollbar{width:8px}
+    #response::-webkit-scrollbar-thumb{background:rgba(11,43,58,0.06);border-radius:6px}
+    
+    /* responsive small touches */
+    @media(max-width:640px){header{padding:12px} .layout{gap:12px} .hero-media{height:160px} .assistant{min-height:420px}}
+
+    /* Make bullets clear and readable inside the response area */
+    #response ul {
+    list-style: disc outside;
+    padding-left: 1.05rem;
+    margin: 10px 0;
+    column-gap: 16px;
+    }
+
+    #response li {
+    display: list-item;
+    margin: 8px 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(2,6,23,0.02), rgba(2,6,23,0.01));
+    border: 1px solid rgba(11,43,58,0.04);
+    line-height: 1.45;
+    font-size: 0.98rem;
+    color: #0b2b3a;
+    }
+
+    #response p {
+    margin: 8px 0;
+    line-height: 1.5;
+    font-size: 0.98rem;
+    color: #0b2b3a;
+    }
+
+    #response, #response * {
+    word-break: break-word;
+    hyphens: auto;
+    }
+
+    #response #langToggle {
+    position: sticky;
+    top: 8px;
+    float: right;
+    margin-left: 10px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 0.2px solid rgb(133, 180, 210);
+    background: transparent;
+    color: var(--accent);
+    cursor: pointer;
+    z-index: 2;
+    margin-bottom: 5px;
+    }
+
+    #response {
+    padding: 16px;
+    background: linear-gradient(180deg,#fbfdff,#f8fbfd);
+    border-radius: 10px;
+    border: 1px solid rgba(11,43,58,0.04);
+    box-shadow: 0 6px 18px rgba(11,43,58,0.02);
+    }
+
+    #response::-webkit-scrollbar{height:8px;width:8px}
+    #response::-webkit-scrollbar-thumb{background:rgba(11,43,58,0.06);border-radius:6px}
+
+    .assistant-top-actions{
+    display:flex;
+    gap:10px;
+    align-items:center;
+    margin-top:6px;
+    margin-bottom:4px;
+    }
+    .action-btn{
+    padding:8px 12px;
+    border-radius:10px;
+    border:1px solid rgba(11,43,58,0.06);
+    background:transparent;
+    cursor:pointer;
+    font-weight:600;
+    }
+    .action-btn.primary {
+    background: linear-gradient(90deg,var(--gold),#caa76b);
+    color:#07203a;
+    border:none;
+    }
+    @media(max-width:640px){
+    .assistant-top-actions{flex-wrap:wrap;gap:8px}
+    .action-btn{flex:1;min-width:120px}
+    }
+
+    .hamburger {
+    width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid rgba(11,43,58,0.06);background:transparent;
+    }
+    .hamburger .bar{display:block;width:20px;height:2px;background:var(--muted);position:relative;border-radius:2px}
+    .hamburger .bar::before, .hamburger .bar::after {
+    content:"";position:absolute;width:20px;height:2px;border-radius:2px;background:var(--muted);left:0;
+    }
+    .hamburger .bar::before { top:-6px; }
+    .hamburger .bar::after { top:6px; }
+
+    .nav-menu {
+    position:absolute;right:0;top:58px;min-width:160px;background:var(--panel);border-radius:10px;padding:8px;box-shadow:0 12px 30px rgba(11,43,58,0.08);border:1px solid rgba(11,43,58,0.04);display:none;flex-direction:column;gap:8px;z-index:1200;
+    }
+    .nav-menu.show { display:flex; }
+    .nav-menu button { text-align:left;padding:10px 12px;border-radius:8px;background:transparent;border:none;cursor:pointer;font-weight:600;color:var(--muted) }
+    .nav-menu button.primary { background:linear-gradient(90deg,var(--gold),#caa76b);color:#07203a;border:none }
+
+    .nav-menu::before { content:"";position:absolute;right:12px;top:-8px;width:12px;height:12px;background:var(--panel);transform:rotate(45deg);border-left:1px solid rgba(11,43,58,0.04);border-top:1px solid rgba(11,43,58,0.04) }
+    @media(max-width:480px){ .nav-menu{top:64px;right:12px} }
+
+    #response [data-role="user"] {
+    background: rgba(43,108,176,0.04);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin: 6px 0;
+    border-left: 3px solid var(--accent);
+    }
+    #response [data-role="user"] p {
+    margin: 4px 0;
+    font-weight: 500;
+    }
+    #response [data-role="user"] {
+        margin-left: 0;
+        margin-right: auto;
+        max-width: 80%;
+    }
+
+    #response [data-role="bot"] {
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 8px 10px;
+        margin: 6px 0 6px auto;
+        border-right: 3px solid var(--accent);
+        max-width: 80%;
+        text-align: left;
+    }
+
+</style>
+</head>
+<body>
+<div class="shell">
+    <header>
+    <div class="brand">
+        <i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>
+        <div>
+            <h1 id="heading"><a href="index.html">LegalEase</a></h1>
+        <div style="font-size:12px;color:var(--muted)">Explainable AI for practical legal work</div>
+        </div>
+    </div>
+    <div class="nav" aria-haspopup="true" aria-expanded="false">
+        <button id="hamburgerBtn" class="hamburger" aria-label="Open menu" title="Open menu">
+        <span class="bar" aria-hidden="true"></span>
+        </button>
+
+        <div id="navMenu" class="nav-menu" role="menu" aria-hidden="true">
+        <button id="docsBtn" role="menuitem">Blogs</button>
+        <button id="pricingBtn" role="menuitem">Guides</button>
+        <a href="index.html"><button id="getStartedBtn" class="primary" role="menuitem">Back Of Home</button></a>
+        </div>
+    </div>
+    </header>
+
+    <div class="layout">
+    <div class="assistant">
+        <div>
+        <label for="inputPrompt">Enter your prompt</label>
+
+        <div class="assistant-top-actions" aria-hidden="false">
+            <button id="docBtn" class="action-btn" title="Upload a document (text files supported)">Document</button>
+            <button id="voiceBtn" class="action-btn primary" title="Use microphone to dictate">Voice</button>
+            <input type="file" id="fileInput" accept=".txt,text/plain,.md,.json,application/pdf,.docx" style="display:none" />
+        </div>
+
+        <div class="prompt-input-wrap">
+            <textarea id="inputPrompt" placeholder="Ask LegalEase..." autocomplete="off"></textarea>
+            <button id="clearPromptIcon" type="button" class="prompt-clear-icon" title="Clear text">×</button>
+        </div>
+        </div>
+
+        <div class="controls">
+        <button class="clear-btn" id="clearBtn" title="Clear prompt">Clear</button>
+        <div class="small">Tip: Press Enter to submit (Shift+Enter for newline)</div>
+        </div>
+
+        <div class="submit-row">
+        <button id="submitBtn" class="submit">Submit</button>
+        <select id="langToggle" title="Translate response" aria-label="Select language" style="margin-left:8px;padding:8px;border-radius:8px;border:1px solid rgba(11,43,58,0.06);background:transparent;color:var(--muted)">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="mr">Marathi</option>
+            <option value="te">Telugu</option>
+            <option value="bn">Bengali</option>
+            <option value="gu">Gujarati</option>
+            <option value="pa">Punjabi</option>
+            <option value="kn">Kannada</option>
+            <option value="bho">Bhojpuri</option>
+        </select>
+
+        <button id="themeToggle" class="btn-ghost" title="Toggle dark theme" style="margin-left:8px">🌙 Dark</button>
+        </div>
+
+        <div id="response">
+        Your response will appear here...
+        </div>
+    </div>
+
+    <div class="cards-wrap">
+        <div class="card">
+        <h3>SEC — Secure • Efficient • Compliant</h3>
+        <p>LegalEase uses explainable model layers so every recommendation is traceable and easy for lawyers to audit.</p>
+        </div>
+
+        <div class="card hero-media" aria-hidden>
+        <img src="https://images.unsplash.com/photo-1543269865-cbf427effbad?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="Lady justice statue"/>
+        </div>
+
+        <div class="card">
+        <h3>Quick Links</h3>
+        <p>Docs • FAQ • Integrations • Contact Support</p>
+        </div>
+
+        <div class="card">
+        <h3>Recent Posts</h3>
+        <p>Inside LegalEase’s Explainable-AI Engine — transparency & model attribution explained for non-technical counsel.</p>
+        </div>
+    </div>
+    </div>
+
+    <footer>
+    <div>&copy; 2024 LegalEase</div>
+    <div style="color:var(--muted)">Built with care • Explainability-first</div>
+    </footer>
+</div>
+
+<!-- Document + Voice behavior -->
+<script>
+    (function(){
+    const docBtn = document.getElementById('docBtn');
+    const voiceBtn = document.getElementById('voiceBtn');
+    const fileInput = document.getElementById('fileInput');
+    const textarea = document.getElementById('inputPrompt');
+    const responseDiv = document.getElementById('response');
+    const clearPromptIcon = document.getElementById('clearPromptIcon');
+
+    clearPromptIcon?.addEventListener('click', () => {
+        textarea.value = '';
+        textarea.focus();
+    });
+
+    docBtn?.addEventListener('click', () => {
+        if (!fileInput) return;
+        fileInput.value = '';
+        fileInput.click();
+    });
+
+    fileInput?.addEventListener('change', async (evt) => {
+        const file = evt.target.files && evt.target.files[0];
+        if (!file) return;
+
+        const name = file.name || 'uploaded-file';
+        const type = file.type || '';
+        if (type.startsWith('text/') || /\.txt$/i.test(name) || /\.md$/i.test(name) || /\.json$/i.test(name)) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const txt = e.target.result || '';
+            textarea.value = String(txt);
+            textarea.focus();
+            const note = document.createElement('div');
+            note.style.fontSize = '0.9rem';
+            note.style.color = 'var(--muted)';
+            note.style.marginTop = '8px';
+            note.textContent = Loaded ${name} — ${Math.min(textarea.value.length, 200)} chars shown in input.;
+            const prev = document.getElementById('file-note');
+            if (prev) prev.remove();
+            note.id = 'file-note';
+            responseDiv.appendChild(note);
+        };
+        reader.readAsText(file, 'utf-8');
+        } else {
+        textarea.value = Uploaded file: ${name}\n\n[Preview not available here. For full text extraction of PDFs/DOCX, please upload a plain text file or paste text directly.];
+        textarea.focus();
+        const note = document.createElement('div');
+        note.style.fontSize = '0.9rem';
+        note.style.color = 'var(--muted)';
+        note.style.marginTop = '8px';
+        note.textContent = Note: ${name} uploaded. Only plain text files are auto-imported.;
+        const prev = document.getElementById('file-note');
+        if (prev) prev.remove();
+        note.id = 'file-note';
+        responseDiv.appendChild(note);
+        }
+    });
+
+    let recognition = null;
+    let recognizing = false;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    if (SpeechRecognition) {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+
+        recognition.addEventListener('result', (event) => {
+        let interim = '';
+        let final = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            const res = event.results[i];
+            if (res.isFinal) final += res[0].transcript;
+            else interim += res[0].transcript;
+        }
+        textarea.value = (textarea.value.replace(/\[dictation\:.+\]$/,'') || '') + (interim ? [dictation:${interim}] : '');
+        if (final) {
+            textarea.value = textarea.value.replace(/\[dictation:.+\]$/,'') + final;
+            textarea.focus();
+        }
+        });
+
+        recognition.addEventListener('end', () => {
+        recognizing = false;
+        voiceBtn.textContent = 'Voice';
+        voiceBtn.classList.remove('recording');
+        });
+
+        recognition.addEventListener('start', () => {
+        recognizing = true;
+        voiceBtn.textContent = 'Stop';
+        voiceBtn.classList.add('recording');
+        });
+
+        recognition.addEventListener('error', (e) => {
+        recognizing = false;
+        voiceBtn.textContent = 'Voice';
+        voiceBtn.classList.remove('recording');
+        alert('Speech recognition error: ' + (e.error || 'unknown'));
+        });
+    } else {
+        voiceBtn.title = 'Speech recognition not supported in this browser';
+    }
+
+    voiceBtn?.addEventListener('click', () => {
+        if (!SpeechRecognition) {
+        alert('Speech recognition is not supported in this browser. Use Chrome on desktop or compatible mobile browsers.');
+        return;
+        }
+        if (recognizing) {
+        recognition.stop();
+        recognizing = false;
+        voiceBtn.textContent = 'Voice';
+        voiceBtn.classList.remove('recording');
+        } else {
+        try {
+            recognition.start();
+            recognizing = true;
+            voiceBtn.textContent = 'Stop';
+            voiceBtn.classList.add('recording');
+        } catch (err) {
+            console.error('Recognition start error', err);
+            alert('Unable to start speech recognition: ' + (err.message || err));
+        }
+        }
+    });
+
+    const style = document.createElement('style');
+    style.innerHTML = `
+        .action-btn.recording { box-shadow: 0 6px 18px rgba(43,108,176,0.16); transform: translateY(-1px); }
+    `;
+    document.head.appendChild(style);
+
+    })();
+</script>
+
+<!-- Continuous chat behavior with history -->
+<script>
+    const intents = { "intents": [
+        { "tag": "greetings", "patterns": ["hey","good day","hello","hi","namaste"], "responses": ["Hello","Hey","What can I do for you?","How can I help you?","Namaste"] },
+        { "tag": "police_fir", "patterns": ["How do I file an FIR?","What is the process to register an FIR?","Can you tell me how to lodge an FIR?","How to report a crime to the police?","Where do I go to file an FIR?"], "responses": ["You can file an FIR at the local police station by providing details of the incident. The police are obligated to register it.","To register an FIR, visit the nearest police station and give details of the crime. You can also file it online in some states.","Filing an FIR is your right under the Indian Constitution. Visit the police station or use online portals available."] },
+        { "tag": "police_rights", "patterns": ["What are my rights if I am arrested?","Can police arrest me without a warrant?","What to do if police harass me?","Do the police need a warrant to arrest?","Tell me about my rights during police interrogation"], "responses": ["You have the right to remain silent and the right to consult a lawyer when arrested.","Police can arrest without a warrant only under specific circumstances defined by law.","If you face police harassment, you can file a complaint with higher authorities or approach the court.","During interrogation, you have the right to not self-incriminate and to be treated humanely."] },
+        { "tag": "financial_loan", "patterns": ["What happens if I default on my loan?","Can a bank seize my property for unpaid loan?","How can I negotiate a loan settlement?","Tell me about loan recovery laws in India","What are my rights as a loan borrower?"], "responses": ["If you default on a loan, the bank can initiate recovery proceedings including seizing collateral.","A bank can seize property if it is mortgaged against the loan and legal procedures are followed.","You can negotiate loan settlements by communicating with the lender, sometimes through legal help.","Loan recovery laws protect both lenders and borrowers and ensure fair practices are followed."] },
+        { "tag": "financial_fraud", "patterns": ["What to do if I am a victim of financial fraud?","How can I report financial fraud?","Who investigates financial scams in India?","Tell me about laws against financial fraud","What is the punishment for financial fraud?"], "responses": ["If you are a victim of financial fraud, report it immediately to police and financial authorities.","Financial fraud cases can be reported at the police station or via cyber crime cells.","Agencies like Economic Offences Wing and Enforcement Directorate investigate financial frauds.","Financial fraud is punishable under various acts including the Indian Penal Code and Prevention of Corruption Act."] },
+        { "tag": "police_arrest_procedure", "patterns": ["What is the legal procedure for arrest?","Can police keep me in custody without charging?","How long can police keep someone detained?","What is the role of magistrate in arrest?","Explain the arrest rights under Indian law"], "responses": ["Police must follow the procedure laid down in the Criminal Procedure Code when arresting anyone.","Police can keep you detained for up to 24 hours without producing you before a magistrate.","You must be presented to a magistrate within 24 hours of arrest as per Indian law.","A magistrate reviews the legality of the arrest and can grant bail if applicable."] },
+        { "tag": "financial_bankruptcy", "patterns": ["What is the process of declaring bankruptcy?","How does insolvency resolution work in India?","Can I start a fresh after bankruptcy?","What are my legal rights under bankruptcy laws?","Explain the Insolvency and Bankruptcy Code"], "responses": ["Bankruptcy proceedings in India are governed by the Insolvency and Bankruptcy Code, 2016.","You can initiate insolvency resolution by applying to the National Company Law Tribunal.","After bankruptcy, you may be eligible for a fresh start once obligations are settled as per law.","The Code aims to resolve insolvency efficiently while protecting the interests of all stakeholders."] },
+        { "tag": "arrest_rights_hinglish", "patterns": ["Police bina warrant arrest kar sakti hai kya?","Arrest hone pe kya rights hote hain?","Police kuch bhi poochh sakti hai kya?","Mujhe arrest kiya gaya to kya karna chahiye?","Kya main lawyer bula sakta hoon?"], "responses": ["Aapko arrest hone par lawyer se milne ka right hai, aur aap chup reh sakte ho.","Police sirf specific situations me bina warrant arrest kar sakti hai.","Aapko 24 ghante ke andar magistrate ke saamne pesh kiya jana chahiye."] },
+        { "tag": "police_fir_hinglish", "patterns": ["FIR kaise file karte hain?","Police complaint register karni hai","Online FIR file kar sakte hain kya?","Crime report karna hai","FIR lodge karne ka process kya hai?","Mujhe complaint likhwani hai"], "responses": ["Aap apne nearest police station jaake FIR file kar sakte hain. Kuch states me online bhi option hai.","FIR file karna aapka right hai. Police mana nahi kar sakti.","Incident ka detail lekar police station jao, aur wahan FIR likhwao."] },
+        { "tag": "thank_you", "patterns": ["thanks","thank you","thanks a lot","thank you very much"], "responses": ["You're welcome!","Glad I could help.","Anytime!","Happy to assist you."] },
+        { "tag": "goodbye", "patterns": ["bye","goodbye","see you","take care","exit"], "responses": ["Goodbye!","Take care!","See you soon!","Have a nice day!"] }
+    ] };
+
+    // grab elements
+    const input = document.getElementById('inputPrompt');
+    const submitBtn = document.getElementById('submitBtn');
+    const responseDiv = document.getElementById('response');
+    const clearBtn = document.getElementById('clearBtn');
+    const langSelect = document.getElementById('langToggle');
+    const langSelectResponse = document.getElementById('langToggleResponse');
+    const themeToggleBtn = document.getElementById('themeToggle');
+
+    let isEnglish = true;
+    let currentResponse = '';
+    let conversationInitialized = false;
+    let clearOnNextFocus = false;
+
+    function getResponseFromIntents(inputText) {
+    const trimmed = inputText.trim();
+    if (!trimmed) return "Please enter a prompt.";
+
+    const lowered = trimmed.toLowerCase();
+    const tokens = lowered.split(/[\s,.!?;:()"'`-]+/).filter(Boolean);
+
+    for (let intent of intents.intents) {
+        for (let pattern of intent.patterns) {
+            const p = pattern.toLowerCase();
+            const wordCount = p.split(/\s+/).length;
+
+            if (wordCount === 1) {
+                if (tokens.includes(p)) {
+                    const responses = intent.responses;
+                    return responses[Math.floor(Math.random() * responses.length)];
+                }
+            } else {
+                if (lowered.includes(p)) {
+                    const responses = intent.responses;
+                    return responses[Math.floor(Math.random() * responses.length)];
+                }
+            }
+        }
+    }
+    return null;
+    }
+
+    function formatResponseAsBullets(text) {
+    const sentences = text.split(/[.\n]+/).filter(s => s.trim());
+    if (sentences.length > 1) {
+        return '<ul>' + sentences.map(s => '<li>' + s.trim() + '</li>').join('') + '</ul>';
+    }
+    return text;
+    }
+
+    async function translateText(text, targetLanguage) {
+    const langMap = {
+        en: 'English',
+        hi: 'Hindi',
+        mr: 'Marathi',
+        te: 'Telugu',
+        bn: 'Bengali',
+        gu: 'Gujarati',
+        pa: 'Punjabi',
+        kn: 'Kannada',
+        bho: 'Bhojpuri'
+    };
+
+    const API_KEY = "AIzaSyB9ujCzgksECR_VUJ8-cdxe3cKwVi5a1NY";
+    const API_URL = https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=${API_KEY};
+    const targetLangName = langMap[targetLanguage] || 'English';
+    const prompt = Translate the following text to ${targetLangName}. Only provide the translation, nothing else:\n\n${text};
+
+    try{
+        const response = await fetch(API_URL,{
+        method:'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ contents:[{ role:'user', parts:[{ text: prompt }]}] })
+        });
+        const data = await response.json();
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || text;
+    }catch(err){
+        console.error('Translation error', err);
+        return text;
+    }
+    }
+
+    async function getResponseFromAPI(userMessage){
+    const API_KEY = "AIzaSyB9ujCzgksECR_VUJ8-cdxe3cKwVi5a1NY"; // your key
+    const MODEL = "gemini-2.5-flash"; // 
+    const API_URL = https://generativelanguage.googleapis.com/v1/models/${MODEL}:generateContent?key=${API_KEY};
+
+    try{
+        const response = await fetch(API_URL,{
+            method:'POST',
+            headers:{ 'Content-Type':'application/json' },
+            body: JSON.stringify({
+                contents: [
+                    {
+                        role: 'user',
+                        parts: [{ text: userMessage }]
+                    }
+                ]
+            })
+        });
+
+        const data = await response.json();
+
+        // If key/model is wrong or quota exceeded, you’ll see the real error here
+        if (!response.ok) {
+            console.error('Gemini API error response:', data);
+            const msg = data.error?.message || HTTP ${response.status} – ${response.statusText};
+            return ⚠ API error: ${msg};
+        }
+
+        const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!text) {
+            console.error('Unexpected Gemini payload:', data);
+            return '⚠ API error: Empty response from model.';
+        }
+
+        return text;
+    }catch(err){
+        console.error('Network / fetch error:', err);
+        return '⚠ Error: Unable to reach the AI API. Check your network or API key.';
+    }
+}
+
+
+    function updateLangButton(){ if (langSelect) {} }
+
+    function initConversation() {
+    if (conversationInitialized) return;
+    conversationInitialized = true;
+    responseDiv.innerHTML = '';
+    }
+
+    function appendUserMessage(text){
+    initConversation();
+    const wrapper = document.createElement('div');
+    wrapper.dataset.role = 'user';
+    wrapper.style.marginTop = '8px';
+    wrapper.style.clear = 'both';
+    wrapper.innerHTML = <p><strong>You:</strong> ${text}</p>;
+    responseDiv.appendChild(wrapper);
+    }
+
+    function appendBotMessage(text, setAsCurrent = true, existingElement = null){
+    initConversation();
+    const formatted = formatResponseAsBullets(text);
+    let wrapper = existingElement;
+    if (!wrapper) {
+        wrapper = document.createElement('div');
+        wrapper.dataset.role = 'bot';
+        wrapper.style.marginTop = '8px';
+        wrapper.style.clear = 'both';
+        responseDiv.appendChild(wrapper);
+    } else {
+        wrapper.style.clear = 'both';
+    }
+    wrapper.innerHTML = <p><strong>LegalEase:</strong></p> + formatted;
+    if (setAsCurrent) {
+        currentResponse = text;
+    }
+    return wrapper;
+    }
+
+    submitBtn.addEventListener('click', async ()=>{
+    const userInput = input.value.trim();
+
+    if(!userInput){
+        appendBotMessage('Please enter your question first.');
+        return;
+    }
+
+    appendUserMessage(userInput);
+    clearOnNextFocus = true;
+    let pendingBot = appendBotMessage('Processing... ⏳', false);
+
+    const localResponse = getResponseFromIntents(userInput);
+    if(localResponse){
+        currentResponse = localResponse;
+        setTimeout(()=>{
+        appendBotMessage(localResponse, true, pendingBot);
+        }, 300);
+    } else {
+        const aiResponse = await getResponseFromAPI(userInput);
+        currentResponse = aiResponse;
+        appendBotMessage(aiResponse, true, pendingBot);
+    }
+    });
+
+    langSelect?.addEventListener('change', async (e) => {
+    const chosen = e.target.value;
+    if (currentResponse) {
+        const bots = responseDiv.querySelectorAll('[data-role="bot"]');
+        const lastBot = bots[bots.length - 1];
+        if (lastBot) {
+            lastBot.innerHTML = <p><strong>LegalEase:</strong></p>Translating... ⏳;
+            const translatedResponse = await translateText(currentResponse, chosen);
+            currentResponse = translatedResponse;
+            appendBotMessage(translatedResponse, true, lastBot);
+        }
+    }
+    });
+
+    clearBtn.addEventListener('click', ()=>{ input.value = ''; });
+
+    input.addEventListener('focus', () => {
+    if (clearOnNextFocus) {
+        input.value = '';
+        clearOnNextFocus = false;
+    }
+    });
+
+    input.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' && !e.shiftKey){
+        e.preventDefault();
+        submitBtn.click();
+    }
+    });
+
+    updateLangButton();
+
+    themeToggleBtn?.addEventListener('click', () => {
+    const doc = document.documentElement;
+    const isDark = doc.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+        doc.removeAttribute('data-theme');
+        themeToggleBtn.textContent = '🌙 Dark';
+    } else {
+        doc.setAttribute('data-theme', 'dark');
+        themeToggleBtn.textContent = '☀ Light';
+    }
+    });
+
+</script>
+
+<!-- Hamburger menu behaviour -->
+<script>
+    (function(){
+    const hamburgerBtn = document.getElementById('hamburgerBtn');
+    const navMenu = document.getElementById('navMenu');
+    const navContainer = document.querySelector('.nav');
+
+    function openMenu() {
+        navMenu.classList.add('show');
+        navContainer.setAttribute('aria-expanded', 'true');
+        navMenu.setAttribute('aria-hidden', 'false');
+    }
+    function closeMenu() {
+        navMenu.classList.remove('show');
+        navContainer.setAttribute('aria-expanded', 'false');
+        navMenu.setAttribute('aria-hidden', 'true');
+    }
+    function toggleMenu() {
+        if (navMenu.classList.contains('show')) closeMenu();
+        else openMenu();
+    }
+
+    hamburgerBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMenu();
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!navContainer.contains(e.target)) {
+        closeMenu();
+        }
+    });
+
+    document.getElementById('docsBtn').addEventListener('click', () => {
+        closeMenu();
+        document.getElementById('response')?.focus?.();
+    });
+    document.getElementById('pricingBtn').addEventListener('click', () => { closeMenu(); document.getElementById('response')?.focus?.(); });
+    document.getElementById('getStartedBtn').addEventListener('click', () => { closeMenu(); document.getElementById('response')?.focus?.(); });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMenu();
+    });
+    })();
+</script>
+</body>
+</html>
